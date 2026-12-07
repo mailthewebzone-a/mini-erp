@@ -1,8 +1,9 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, ShieldCheck, BarChart3, Boxes, Users, Loader2, Crown, Briefcase, User } from 'lucide-react';
 import { useAuth } from '../auth';
 import { errorMessage } from '../api';
 import { Logo, LogoMark, APP_NAME } from '../components/Logo';
+import { useSettings } from '../settings';
 
 const DEMO_PASSWORD = 'demo1234';
 const demoAccounts = [
@@ -20,6 +21,7 @@ const features = [
 
 export default function Login() {
   const { login } = useAuth();
+  const { settings } = useSettings();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -71,7 +73,7 @@ export default function Login() {
           </ul>
         </div>
 
-        <p className="relative text-xs text-slate-500">© {new Date().getFullYear()} {APP_NAME} ERP. Portfolio project.</p>
+        <p className="relative text-xs text-slate-500">© {new Date().getFullYear()} {settings.companyName}. Powered by {APP_NAME} ERP.</p>
       </div>
 
       {/* Form */}
@@ -81,7 +83,7 @@ export default function Login() {
             <LogoMark className="h-11 w-11" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-          <p className="mt-1 text-sm text-slate-500">Sign in to your {APP_NAME} account</p>
+          <p className="mt-1 text-sm text-slate-500">Sign in to <span className="font-medium text-slate-700">{settings.companyName}</span></p>
 
           <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
             <label className="block">
@@ -137,6 +139,7 @@ export default function Login() {
             </button>
           </form>
 
+          {settings.demoMode && (
           <div className="mt-8">
             <div className="relative mb-4 text-center">
               <div className="absolute inset-x-0 top-1/2 border-t border-slate-200" />
@@ -158,6 +161,7 @@ export default function Login() {
               ))}
             </div>
           </div>
+          )}
 
           <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-slate-400">
             <ShieldCheck size={14} /> Protected sign-in · 5 failed tries locks for 15 minutes

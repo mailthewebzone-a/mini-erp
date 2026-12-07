@@ -61,6 +61,103 @@ export interface Contact {
   notes?: string;
 }
 
+export interface Settings {
+  companyName: string;
+  tagline?: string;
+  address?: string;
+  city?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  taxNumber?: string;
+  currency: string;
+  taxRate: number;
+  invoiceNotes?: string;
+  demoMode: boolean;
+}
+
+export interface Line {
+  product: string;
+  name: string;
+  sku: string;
+  quantity: number;
+  price: number;
+  total: number;
+  cost?: number;
+}
+
+interface Amounts {
+  subtotal: number;
+  taxRate: number;
+  tax: number;
+  total: number;
+}
+
+export type OrderKind = 'purchase' | 'sales';
+export type OrderStatus = 'draft' | 'ordered' | 'received' | 'confirmed' | 'delivered' | 'cancelled';
+
+// Purchase orders and sales orders have the same shape.
+export interface Order extends Amounts {
+  _id: string;
+  number: string;
+  contact: string;
+  contactName: string;
+  date: string;
+  expectedDate?: string;
+  status: OrderStatus;
+  lines: Line[];
+  notes?: string;
+  invoice?: { _id: string; number: string; status: InvoiceStatus };
+  receivedAt?: string;
+  confirmedAt?: string;
+  deliveredAt?: string;
+  createdBy?: { name: string };
+  createdAt: string;
+}
+
+export type InvoiceStatus = 'unpaid' | 'partial' | 'paid' | 'void';
+
+export interface Invoice extends Amounts {
+  _id: string;
+  number: string;
+  salesOrder?: string;
+  salesOrderNumber?: string;
+  customer: string;
+  customerName: string;
+  billTo?: { name?: string; code?: string; address?: string; city?: string; phone?: string; email?: string; taxNumber?: string };
+  date: string;
+  dueDate: string;
+  lines: Line[];
+  amountPaid: number;
+  status: InvoiceStatus;
+  notes?: string;
+}
+
+export const PAYMENT_METHODS = ['cash', 'bank', 'cheque', 'card', 'online', 'other'] as const;
+
+export interface Payment {
+  _id: string;
+  number: string;
+  invoice: string;
+  invoiceNumber: string;
+  customerName: string;
+  date: string;
+  amount: number;
+  method: (typeof PAYMENT_METHODS)[number];
+  reference?: string;
+  note?: string;
+  createdBy?: { name: string };
+}
+
+export interface ManagedUser {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+}
+
 export interface Paged<T> {
   items: T[];
   total: number;

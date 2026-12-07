@@ -6,6 +6,8 @@ import { LoginAttempt } from '../models/LoginAttempt';
 import { requireAuth, signToken } from '../middleware/auth';
 import { HttpError } from '../middleware/error';
 import { env } from '../config/env';
+import { audit } from '../lib/audit';
+import { passwordRule, protectDemoAccount } from '../lib/passwords';
 
 const router = Router();
 
@@ -74,6 +76,21 @@ router.post('/login', async (req, res) => {
 router.post('/logout', (_req, res) => {
   const { maxAge: _m, ...clearOptions } = cookieOptions;
   res.clearCookie('token', clearOptions);
+  res.json({ ok: true });
+});
+
+// Any logged-in user can change their own password (current password required).
+router.post('/change-password', requireAuth, async (req, res) => {
+  const { currentPassword, newPassword } = z
+    .object({ currentPassword: z.string().min(1, 'Enter your current password'), newPassword: passwordRule })
+    .parse(req.body);
+  const user = await User.findById(req.user!.id).select('+passwordHash');
+  if (!user) throw new HttpError(401, 'User no longer exists');
+  await protectDemoAccount(user.email);
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) throw new HttpError(400, 'Current password is wrong.');
+  user.passwordHash = await bcrypt.hash(newPassword, 12);
+  await user.save();
+  await audit(req, 'change-password', 'user', user.id, `${user.name} changed their password`);
   res.json({ ok: true });
 });
 

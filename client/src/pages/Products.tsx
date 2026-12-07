@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api, errorMessage, Paged, Product } from '../api';
 import { useAuth } from '../auth';
 import Modal from '../components/Modal';
+import { money } from '../lib/format';
 
 type FormValues = Omit<Product, '_id' | 'lowStock'>;
 const emptyForm: FormValues = { name: '', sku: '', category: 'General', unit: 'pcs', price: 0, cost: 0, quantity: 0, reorderLevel: 10 };
@@ -98,7 +99,7 @@ export default function Products() {
                   <div className="text-xs text-slate-400">{p.sku}</div>
                 </td>
                 <td className="px-4 py-3">{p.category}</td>
-                <td className="px-4 py-3 text-right">${p.price.toFixed(2)}</td>
+                <td className="px-4 py-3 text-right">{money(p.price)}</td>
                 <td className="px-4 py-3 text-right">
                   <span className={p.lowStock ? 'rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-700' : ''}>
                     {p.quantity} {p.unit}

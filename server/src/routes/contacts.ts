@@ -1,8 +1,9 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { z } from 'zod';
 import { Contact, CONTACT_TYPES } from '../models/Contact';
 import { requireRole } from '../middleware/auth';
 import { HttpError } from '../middleware/error';
+import { audit } from '../lib/audit';
 
 // One router serves both customers and suppliers:
 //   GET /api/contacts?type=customer&search=ali&page=1
@@ -36,7 +37,7 @@ async function nextCode(type: keyof typeof PREFIX) {
 
 router.get('/', async (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);
-  const limit = Math.min(100, Number(req.query.limit) || 10);
+  const limit = Math.min(500, Number(req.query.limit) || 10); // pickers load up to 500
   const filter: Record<string, unknown> = { isActive: true };
 
   if (req.query.type) filter.type = z.enum(CONTACT_TYPES).parse(req.query.type);
@@ -61,6 +62,7 @@ router.get('/:id', async (req, res) => {
 router.post('/', requireRole('admin', 'manager'), async (req, res) => {
   const data = contactSchema.parse(req.body);
   const contact = await Contact.create({ ...data, code: await nextCode(data.type) });
+  await audit(req, 'create', 'contact', contact.id, `Added ${contact.type} ${contact.name} (${contact.code})`);
   res.status(201).json(contact);
 });
 
@@ -72,12 +74,14 @@ router.put('/:id', requireRole('admin', 'manager'), async (req, res) => {
     runValidators: true,
   });
   if (!contact) throw new HttpError(404, 'Contact not found');
+  await audit(req, 'update', 'contact', contact.id, `Updated ${contact.type} ${contact.name} (${contact.code})`);
   res.json(contact);
 });
 
 router.delete('/:id', requireRole('admin'), async (req, res) => {
   const contact = await Contact.findByIdAndUpdate(req.params.id, { isActive: false });
   if (!contact) throw new HttpError(404, 'Contact not found');
+  await audit(req, 'delete', 'contact', contact.id, `Deleted ${contact.type} ${contact.name} (${contact.code})`);
   res.json({ ok: true });
 });
 

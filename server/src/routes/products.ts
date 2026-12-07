@@ -1,10 +1,11 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { Product } from '../models/Product';
 import { StockMovement } from '../models/StockMovement';
 import { requireRole } from '../middleware/auth';
 import { HttpError } from '../middleware/error';
+import { audit } from '../lib/audit';
 
 const router = Router();
 
@@ -22,7 +23,7 @@ const productSchema = z.object({
 // GET /api/products?search=&page=1&limit=10&lowStock=true
 router.get('/', async (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);
-  const limit = Math.min(100, Number(req.query.limit) || 10);
+  const limit = Math.min(500, Number(req.query.limit) || 10); // pickers load up to 500
   const filter: Record<string, unknown> = { isActive: true };
 
   if (req.query.search) {
@@ -48,6 +49,7 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', requireRole('admin', 'manager'), async (req, res) => {
   const product = await Product.create(productSchema.parse(req.body));
+  await audit(req, 'create', 'product', product.id, `Added product ${product.name} (${product.sku})`);
   res.status(201).json(product);
 });
 
@@ -59,6 +61,7 @@ router.put('/:id', requireRole('admin', 'manager'), async (req, res) => {
     runValidators: true,
   });
   if (!product) throw new HttpError(404, 'Product not found');
+  await audit(req, 'update', 'product', product.id, `Updated product ${product.name} (${product.sku})`);
   res.json(product);
 });
 
@@ -66,6 +69,7 @@ router.put('/:id', requireRole('admin', 'manager'), async (req, res) => {
 router.delete('/:id', requireRole('admin'), async (req, res) => {
   const product = await Product.findByIdAndUpdate(req.params.id, { isActive: false });
   if (!product) throw new HttpError(404, 'Product not found');
+  await audit(req, 'delete', 'product', product.id, `Deleted product ${product.name} (${product.sku})`);
   res.json({ ok: true });
 });
 
@@ -95,6 +99,7 @@ router.post('/:id/adjust', async (req, res) => {
       );
       return product;
     });
+    await audit(req, 'adjust', 'product', updated.id, `Stock ${change > 0 ? '+' : ''}${change} (${reason}) for ${updated.name}, now ${updated.quantity}`);
     res.json(updated);
   } finally {
     await session.endSession();
