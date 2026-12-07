@@ -1,0 +1,41 @@
+import axios from 'axios';
+
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+  withCredentials: true, // send the httpOnly auth cookie
+});
+
+export function errorMessage(err: unknown): string {
+  if (axios.isAxiosError(err)) return err.response?.data?.message ?? err.message;
+  return 'Something went wrong';
+}
+
+// ---- Shared types (keep in sync with server models) ----
+export type Role = 'admin' | 'manager' | 'staff';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+}
+
+export interface Product {
+  _id: string;
+  name: string;
+  sku: string;
+  category: string;
+  unit: string;
+  price: number;
+  cost: number;
+  quantity: number;
+  reorderLevel: number;
+  lowStock: boolean;
+}
+
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pages: number;
+}
