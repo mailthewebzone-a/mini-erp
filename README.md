@@ -94,6 +94,14 @@ Build 3–4 of these **well** rather than all of them half-done.
 
 ## 6. Deploying for free
 
+**Current setup: everything on Vercel (no card needed).**
+- Backend: Vercel project with Root Directory `server`, preset *Other*, env vars `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`. Entry point is `server/api/index.ts`.
+- Frontend: Vercel project with Root Directory `client`, preset *Vite*, no env vars.
+  `client/vercel.json` forwards `/api/*` to the backend URL, so the login cookie works on one domain.
+  If the backend URL changes, update it in `client/vercel.json`.
+
+The Render steps below are an alternative.
+
 1. **Database:** MongoDB Atlas free cluster. In *Network Access* allow `0.0.0.0/0` (needed for Render).
 2. **API on Render** (Web Service, root directory `server`):
    build `npm install && npm run build`, start `npm start`.
