@@ -3,6 +3,8 @@
 A small ERP (business management) system: React + Vite frontend, Node + Express API, MongoDB database.
 It has login with roles (Admin, Manager, Staff), a dashboard and an Inventory module with a stock audit trail.
 
+**Live demo: https://mini-erp-1wou.vercel.app** (click a demo account on the login page)
+
 ## 1. Run it on your computer
 
 **You need:** Node.js 20 or newer, and a free MongoDB Atlas database (https://www.mongodb.com/atlas).
