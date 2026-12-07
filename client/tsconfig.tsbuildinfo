@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/api.ts","./src/auth.tsx","./src/main.tsx","./src/components/layout.tsx","./src/components/logo.tsx","./src/components/modal.tsx","./src/pages/dashboard.tsx","./src/pages/login.tsx","./src/pages/products.tsx"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/api.ts","./src/auth.tsx","./src/main.tsx","./src/components/layout.tsx","./src/components/logo.tsx","./src/components/modal.tsx","./src/lib/format.ts","./src/pages/contacts.tsx","./src/pages/dashboard.tsx","./src/pages/login.tsx","./src/pages/products.tsx"],"version":"5.9.3"}

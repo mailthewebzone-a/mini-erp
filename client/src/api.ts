@@ -43,6 +43,24 @@ export interface Product {
   lowStock: boolean;
 }
 
+export type ContactType = 'customer' | 'supplier';
+
+export interface Contact {
+  _id: string;
+  type: ContactType;
+  code: string;
+  name: string;
+  contactPerson?: string;
+  email?: string;
+  phone?: string;
+  city?: string;
+  address?: string;
+  taxNumber?: string;
+  creditLimit: number;
+  paymentTermsDays: number;
+  notes?: string;
+}
+
 export interface Paged<T> {
   items: T[];
   total: number;

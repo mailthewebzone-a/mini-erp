@@ -1,4 +1,4 @@
-// Fills the database with demo users and products. Run: npm run seed
+﻿// Fills the database with demo users and products. Run: npm run seed
 // WARNING: deletes existing users, products and stock movements first.
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
@@ -6,12 +6,14 @@ import { connectDB } from './config/db';
 import { User } from './models/User';
 import { Product } from './models/Product';
 import { StockMovement } from './models/StockMovement';
+import { Contact } from './models/Contact';
+import { demoContacts } from './seed-contacts';
 
 const DEMO_PASSWORD = 'demo1234';
 
 async function seed() {
   await connectDB();
-  await Promise.all([User.deleteMany({}), Product.deleteMany({}), StockMovement.deleteMany({})]);
+  await Promise.all([User.deleteMany({}), Product.deleteMany({}), StockMovement.deleteMany({}), Contact.deleteMany({})]);
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   await User.create([
@@ -31,6 +33,8 @@ async function seed() {
     { name: 'Ballpoint Pens (50)', sku: 'STA-002', category: 'Stationery', price: 12, cost: 5, quantity: 9, reorderLevel: 25 },
     { name: 'Printer Toner', sku: 'STA-003', category: 'Stationery', price: 65, cost: 38, quantity: 18, reorderLevel: 6 },
   ]);
+
+  await Contact.create(demoContacts);
 
   console.log(`Seeded. Log in as admin@demo.com, manager@demo.com or staff@demo.com with password "${DEMO_PASSWORD}"`);
   await mongoose.disconnect();

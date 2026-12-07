@@ -5,6 +5,8 @@ It has login with roles (Admin, Manager, Staff), a dashboard and an Inventory mo
 
 **Live demo: https://mini-erp-1wou.vercel.app** (click a demo account on the login page)
 
+**Developers: start with [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md).** It explains the business flow, how a request travels through the code, and how to change each module.
+
 ## 1. Run it on your computer
 
 **You need:** Node.js 20 or newer, and a free MongoDB Atlas database (https://www.mongodb.com/atlas).

@@ -10,6 +10,7 @@ import { errorHandler, notFound } from './middleware/error';
 import authRoutes from './routes/auth';
 import productRoutes from './routes/products';
 import dashboardRoutes from './routes/dashboard';
+import contactRoutes from './routes/contacts';
 
 // The Express app, without app.listen(). Used by both
 // src/index.ts (your computer) and api/index.ts (Vercel).
@@ -39,6 +40,7 @@ app.use('/api/auth', authRoutes);
 // NEW MODULE? Add one line, e.g. app.use('/api/customers', requireAuth, customerRoutes);
 app.use('/api/products', requireAuth, productRoutes);
 app.use('/api/dashboard', requireAuth, dashboardRoutes);
+app.use('/api/contacts', requireAuth, contactRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

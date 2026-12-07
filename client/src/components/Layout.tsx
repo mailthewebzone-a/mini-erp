@@ -7,7 +7,10 @@ import {
   Users,
   Truck,
   UserCog,
-  Wallet,
+  FileText,
+  ClipboardList,
+  BarChart3,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -28,24 +31,41 @@ interface NavItem {
 const sections: { title: string; items: NavItem[] }[] = [
   { title: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard }] },
   {
-    title: 'Operations',
+    title: 'Sales',
     items: [
-      { to: '/products', label: 'Inventory', icon: Package },
-      { to: '/sales', label: 'Sales', icon: Receipt, soon: true },
-      { to: '/customers', label: 'Customers', icon: Users, soon: true },
-      { to: '/purchases', label: 'Purchasing', icon: Truck, soon: true },
+      { to: '/sales', label: 'Sales Orders', icon: Receipt, soon: true },
+      { to: '/invoices', label: 'Invoices', icon: FileText, soon: true },
+      { to: '/customers', label: 'Customers', icon: Users },
     ],
   },
   {
-    title: 'People & Finance',
+    title: 'Purchasing',
     items: [
-      { to: '/hr', label: 'HR', icon: UserCog, soon: true },
-      { to: '/accounting', label: 'Accounting', icon: Wallet, soon: true },
+      { to: '/purchases', label: 'Purchase Orders', icon: ClipboardList, soon: true },
+      { to: '/suppliers', label: 'Suppliers', icon: Truck },
+    ],
+  },
+  {
+    title: 'Inventory',
+    items: [{ to: '/products', label: 'Products & Stock', icon: Package }],
+  },
+  {
+    title: 'Admin',
+    items: [
+      { to: '/reports', label: 'Reports', icon: BarChart3, soon: true },
+      { to: '/users', label: 'Users', icon: UserCog, soon: true },
+      { to: '/settings', label: 'Settings', icon: Settings, soon: true },
     ],
   },
 ];
 
-const pageTitles: Record<string, string> = { '/': 'Dashboard', '/products': 'Inventory' };
+// Title shown in the top bar for each page.
+const pageTitles: Record<string, string> = {
+  '/': 'Dashboard',
+  '/products': 'Products & Stock',
+  '/customers': 'Customers',
+  '/suppliers': 'Suppliers',
+};
 
 function initials(name = '') {
   return name
