@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Package, Layers, DollarSign, AlertTriangle } from 'lucide-react';
 import { api } from '../api';
 
 interface Summary {
@@ -28,21 +29,30 @@ export default function Dashboard() {
 
   const { totals } = data;
   const cards = [
-    { label: 'Products', value: totals.totalProducts },
-    { label: 'Units in stock', value: totals.totalUnits.toLocaleString() },
-    { label: 'Stock value (cost)', value: money(totals.stockValue) },
-    { label: 'Low-stock items', value: totals.lowStockCount, warn: totals.lowStockCount > 0 },
+    { label: 'Products', value: totals.totalProducts, icon: Package, tone: 'bg-indigo-50 text-indigo-600' },
+    { label: 'Units in stock', value: totals.totalUnits.toLocaleString(), icon: Layers, tone: 'bg-cyan-50 text-cyan-600' },
+    { label: 'Stock value (cost)', value: money(totals.stockValue), icon: DollarSign, tone: 'bg-emerald-50 text-emerald-600' },
+    {
+      label: 'Low-stock items',
+      value: totals.lowStockCount,
+      icon: AlertTriangle,
+      tone: totals.lowStockCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-500',
+      warn: totals.lowStockCount > 0,
+    },
   ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => (
-          <div key={c.label} className="card">
-            <p className="text-sm text-slate-500">{c.label}</p>
-            <p className={`mt-1 text-2xl font-bold ${c.warn ? 'text-rose-600' : ''}`}>{c.value}</p>
+        {cards.map(({ label, value, icon: Icon, tone, warn }) => (
+          <div key={label} className="card flex items-center gap-4">
+            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${tone}`}>
+              <Icon size={22} />
+            </span>
+            <div>
+              <p className="text-sm text-slate-500">{label}</p>
+              <p className={`text-2xl font-bold ${warn ? 'text-rose-600' : 'text-slate-900'}`}>{value}</p>
+            </div>
           </div>
         ))}
       </div>

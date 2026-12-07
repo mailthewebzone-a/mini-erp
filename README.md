@@ -1,4 +1,4 @@
-# MiniERP (MERN + TypeScript)
+# Nexora ERP (MERN + TypeScript)
 
 A small ERP (business management) system: React + Vite frontend, Node + Express API, MongoDB database.
 It has login with roles (Admin, Manager, Staff), a dashboard and an Inventory module with a stock audit trail.

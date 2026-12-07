@@ -36,7 +36,9 @@ export default function Products() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-2xl font-bold">Inventory</h1>
+        <p className="mr-auto text-sm text-slate-500">
+          {data ? `${data.total} product${data.total === 1 ? '' : 's'}` : ' '}
+        </p>
         {can('admin', 'manager') && (
           <button className="btn btn-primary" onClick={() => setEditing('new')}>
             + Add product

@@ -5,6 +5,16 @@ export const api = axios.create({
   withCredentials: true, // send the httpOnly auth cookie
 });
 
+// If any request (other than login/me) comes back 401, the session has ended:
+// tell AuthProvider so it shows the login page.
+api.interceptors.response.use(undefined, (err) => {
+  const url: string = err?.config?.url ?? '';
+  if (err?.response?.status === 401 && !url.startsWith('/auth/')) {
+    window.dispatchEvent(new Event('auth:expired'));
+  }
+  return Promise.reject(err);
+});
+
 export function errorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) return err.response?.data?.message ?? err.message;
   return 'Something went wrong';

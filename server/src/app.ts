@@ -18,7 +18,8 @@ const app = express();
 app.set('trust proxy', 1); // needed for secure cookies behind Vercel/Render
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' })); // reject oversized request bodies
 app.use(cookieParser());
 app.use(morgan('dev'));
 
