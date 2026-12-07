@@ -1,37 +1,8 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import morgan from 'morgan';
-import cookieParser from 'cookie-parser';
+// Starts the API on your computer (npm run dev / npm start).
+// On Vercel, api/index.ts is used instead.
+import app from './app';
 import { env } from './config/env';
 import { connectDB } from './config/db';
-import { requireAuth } from './middleware/auth';
-import { errorHandler, notFound } from './middleware/error';
-import authRoutes from './routes/auth';
-import productRoutes from './routes/products';
-import dashboardRoutes from './routes/dashboard';
-
-const app = express();
-
-app.set('trust proxy', 1); // needed for secure cookies behind Render/Railway
-app.use(helmet());
-app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-app.use(express.json());
-app.use(cookieParser());
-app.use(morgan('dev'));
-
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true });
-});
-app.use('/api/auth', authRoutes);
-
-// Everything below needs a logged-in user.
-// NEW MODULE? Add one line, e.g. app.use('/api/customers', requireAuth, customerRoutes);
-app.use('/api/products', requireAuth, productRoutes);
-app.use('/api/dashboard', requireAuth, dashboardRoutes);
-
-app.use(notFound);
-app.use(errorHandler);
 
 connectDB()
   .then(() => app.listen(env.PORT, () => console.log(`API running on http://localhost:${env.PORT}`)))
