@@ -199,12 +199,6 @@ export default function Layout() {
           </span>
         </header>
 
-        {settings.demoMode && (
-          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800 sm:px-6 print:hidden">
-            Live demo with sample data. Feel free to try everything; the demo resets from time to time.
-          </div>
-        )}
-
         <main className="mx-auto max-w-7xl p-4 sm:p-6">
           <Outlet />
         </main>
