@@ -1,16 +1,9 @@
 ﻿import { FormEvent, useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, AlertCircle, ShieldCheck, BarChart3, Boxes, Users, Loader2, Crown, Briefcase, User } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, AlertCircle, ShieldCheck, BarChart3, Boxes, Users, Loader2 } from 'lucide-react';
 import { useAuth } from '../auth';
 import { errorMessage } from '../api';
 import { Logo, LogoMark, APP_NAME } from '../components/Logo';
 import { useSettings } from '../settings';
-
-const DEMO_PASSWORD = 'demo1234';
-const demoAccounts = [
-  { role: 'Admin', email: 'admin@demo.com', note: 'Full access', icon: Crown },
-  { role: 'Manager', email: 'manager@demo.com', note: 'No deleting', icon: Briefcase },
-  { role: 'Staff', email: 'staff@demo.com', note: 'Stock only', icon: User },
-];
 
 const features = [
   { icon: Boxes, text: 'Inventory with a full stock history' },
@@ -138,30 +131,6 @@ export default function Login() {
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
-
-          {settings.demoMode && (
-          <div className="mt-8">
-            <div className="relative mb-4 text-center">
-              <div className="absolute inset-x-0 top-1/2 border-t border-slate-200" />
-              <span className="relative bg-white px-3 text-xs font-medium uppercase tracking-wider text-slate-400">or try a demo account</span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {demoAccounts.map(({ role, email: demoEmail, note, icon: Icon }) => (
-                <button
-                  key={demoEmail}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => doLogin(demoEmail, DEMO_PASSWORD)}
-                  className="group flex flex-col items-center gap-1 rounded-xl border border-slate-200 p-3 text-center transition hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-50"
-                >
-                  <Icon size={20} className="text-slate-400 group-hover:text-indigo-600" />
-                  <span className="text-sm font-semibold text-slate-700">{role}</span>
-                  <span className="text-[11px] text-slate-400">{note}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          )}
 
           <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-slate-400">
             <ShieldCheck size={14} /> Protected sign-in · 5 failed tries locks for 15 minutes
