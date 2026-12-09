@@ -18,6 +18,9 @@ import Reports from './pages/Reports';
 import Users from './pages/Users';
 import SettingsPage from './pages/SettingsPage';
 import Activity from './pages/Activity';
+import Expenses from './pages/Expenses';
+import Employees from './pages/Employees';
+import Payroll, { PayrollView, PayslipsPrint } from './pages/Payroll';
 import type { Role } from './api';
 
 // Shows the page only to the given roles (the server checks again).
@@ -51,6 +54,7 @@ export default function App() {
       {/* Print pages: full screen, no sidebar */}
       <Route path="print/invoice/:id" element={<PrintDocument kind="invoice" />} />
       <Route path="print/purchase/:id" element={<PrintDocument kind="purchase" />} />
+      <Route path="print/payroll/:id" element={<Only roles={['admin', 'manager']}><PayslipsPrint /></Only>} />
 
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
@@ -71,6 +75,11 @@ export default function App() {
         <Route path="suppliers" element={<Contacts key="supplier" type="supplier" />} />
 
         <Route path="products" element={<Products />} />
+
+        <Route path="expenses" element={<Only roles={['admin', 'manager']}><Expenses /></Only>} />
+        <Route path="employees" element={<Only roles={['admin', 'manager']}><Employees /></Only>} />
+        <Route path="payroll" element={<Only roles={['admin', 'manager']}><Payroll /></Only>} />
+        <Route path="payroll/:id" element={<Only roles={['admin', 'manager']}><PayrollView /></Only>} />
 
         <Route path="reports" element={<Only roles={['admin', 'manager']}><Reports /></Only>} />
         <Route path="users" element={<Only roles={['admin']}><Users /></Only>} />

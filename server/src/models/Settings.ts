@@ -17,7 +17,7 @@ const settingsSchema = new Schema(
     taxRate: { type: Number, default: 0, min: 0, max: 100 }, // default sales tax %, e.g. 18
     invoiceNotes: { type: String, trim: true }, // printed at the bottom of invoices
     // Demo mode shows the one-click demo logins and protects the demo accounts.
-    // Only scripts change it (seed turns it on, setup-company turns it off).
+    // Only scripts change it (the seed turns it on).
     demoMode: { type: Boolean, default: false },
   },
   { timestamps: true }

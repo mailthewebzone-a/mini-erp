@@ -164,3 +164,68 @@ export interface Paged<T> {
   page: number;
   pages: number;
 }
+
+// ---- Expenses (server/src/models/Expense.ts) ----
+export const EXPENSE_CATEGORIES = ['Rent', 'Salaries', 'Utilities', 'Transport', 'Marketing', 'Office Supplies', 'Maintenance', 'Bank Charges', 'Other'] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
+export interface Expense {
+  _id: string;
+  number: string;
+  date: string;
+  category: ExpenseCategory;
+  description: string;
+  paidTo?: string;
+  amount: number;
+  method: (typeof PAYMENT_METHODS)[number];
+  reference?: string;
+  payrollRun?: string;
+}
+
+// ---- HR (server/src/models/hr.ts) ----
+export const DEPARTMENTS = ['Management', 'Sales', 'Accounts', 'Warehouse', 'Purchasing', 'IT', 'Admin'] as const;
+export const EMPLOYEE_STATUSES = ['active', 'on_leave', 'left'] as const;
+export type EmployeeStatus = (typeof EMPLOYEE_STATUSES)[number];
+
+export interface Employee {
+  _id: string;
+  code: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  cnic?: string;
+  department: (typeof DEPARTMENTS)[number];
+  designation: string;
+  joinDate: string;
+  basicSalary: number;
+  allowances: number;
+  bankAccount?: string;
+  address?: string;
+  status: EmployeeStatus;
+}
+
+export interface Payslip {
+  _id: string;
+  employee: string;
+  code: string;
+  name: string;
+  department: string;
+  designation: string;
+  basic: number;
+  allowances: number;
+  bonus: number;
+  deductions: number;
+  net: number;
+}
+
+export interface PayrollRun {
+  _id: string;
+  number: string;
+  period: string;
+  status: 'draft' | 'paid';
+  lines: Payslip[];
+  total: number;
+  paidAt?: string;
+  method?: string;
+  employees?: number;
+}

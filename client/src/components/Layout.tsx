@@ -19,6 +19,9 @@ import {
   ShieldCheck,
   KeyRound,
   Building2,
+  Banknote,
+  IdCard,
+  HandCoins,
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '../api';
@@ -55,6 +58,17 @@ const sections: { title: string; items: NavItem[] }[] = [
   },
   { title: 'Inventory', items: [{ to: '/products', label: 'Products & Stock', icon: Package }] },
   {
+    title: 'Finance',
+    items: [{ to: '/expenses', label: 'Expenses', icon: HandCoins, roles: ['admin', 'manager'] }],
+  },
+  {
+    title: 'HR',
+    items: [
+      { to: '/employees', label: 'Employees', icon: IdCard, roles: ['admin', 'manager'] },
+      { to: '/payroll', label: 'Payroll', icon: Banknote, roles: ['admin', 'manager'] },
+    ],
+  },
+  {
     title: 'Admin',
     items: [
       { to: '/reports', label: 'Reports', icon: BarChart3, roles: ['admin', 'manager'] },
@@ -75,6 +89,9 @@ const pageTitles: Record<string, string> = {
   purchases: 'Purchase Orders',
   suppliers: 'Suppliers',
   products: 'Products & Stock',
+  expenses: 'Expenses',
+  employees: 'Employees',
+  payroll: 'Payroll',
   reports: 'Reports',
   users: 'Users',
   settings: 'Settings',

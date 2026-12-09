@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { TrendingUp, Wallet, ShoppingCart, PiggyBank, Clock, AlertTriangle, Printer } from 'lucide-react';
+import { TrendingUp, Wallet, ShoppingCart, PiggyBank, Clock, AlertTriangle, Printer, Receipt, Scale } from 'lucide-react';
 import { fetchOverview, monthLabel, compact } from '../lib/reports';
 import { money, toInputDate } from '../lib/format';
 import { Loading, StatCard } from '../components/ui';
@@ -56,9 +56,11 @@ export default function Reports() {
         <Loading />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Sales (incl. tax)" value={money(data.kpis.sales)} hint={`${data.kpis.invoices} invoices · tax ${money(data.kpis.salesTax)}`} icon={<TrendingUp size={22} />} />
             <StatCard label="Gross profit" value={money(data.kpis.grossProfit)} hint={`${data.kpis.margin}% margin (before tax)`} icon={<PiggyBank size={22} />} tone="bg-emerald-50 text-emerald-600" />
+            <StatCard label="Operating expenses" value={money(data.kpis.expenses)} hint="Rent, salaries, bills…" icon={<Receipt size={22} />} tone="bg-orange-50 text-orange-600" />
+            <StatCard label="Net profit" value={money(data.kpis.netProfit)} hint={`${data.kpis.netMargin}% net margin`} icon={<Scale size={22} />} tone={data.kpis.netProfit >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} />
             <StatCard label="Cash collected" value={money(data.kpis.collected)} icon={<Wallet size={22} />} tone="bg-cyan-50 text-cyan-600" />
             <StatCard label="Purchases received" value={money(data.kpis.purchases)} icon={<ShoppingCart size={22} />} tone="bg-violet-50 text-violet-600" />
             <StatCard label="Receivables (all open)" value={money(data.kpis.receivables)} hint="Customers still owe this" icon={<Clock size={22} />} tone="bg-amber-50 text-amber-600" />
@@ -66,7 +68,7 @@ export default function Reports() {
           </div>
 
           <div className="card">
-            <h2 className="mb-4 font-semibold">Sales vs purchases by month</h2>
+            <h2 className="mb-4 font-semibold">Sales, purchases and expenses by month</h2>
             <div className="h-72">
               <ResponsiveContainer>
                 <BarChart data={data.monthly.map((m) => ({ ...m, label: monthLabel(m.month) }))}>
@@ -77,8 +79,44 @@ export default function Reports() {
                   <Legend />
                   <Bar dataKey="sales" name="Sales" fill="#4f46e5" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="purchases" name="Purchases" fill="#06b6d4" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="expenses" name="Expenses" fill="#f97316" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="card">
+              <h2 className="mb-3 font-semibold">Profit &amp; loss</h2>
+              <dl className="divide-y text-sm">
+                {[
+                  ['Sales (before tax)', data.kpis.sales - data.kpis.salesTax, ''],
+                  ['Cost of goods sold', -(data.kpis.sales - data.kpis.salesTax - data.kpis.grossProfit), 'text-slate-500'],
+                  ['Gross profit', data.kpis.grossProfit, 'font-semibold'],
+                  ['Operating expenses', -data.kpis.expenses, 'text-slate-500'],
+                  ['Net profit', data.kpis.netProfit, data.kpis.netProfit >= 0 ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'],
+                ].map(([label, value, cls]) => (
+                  <div key={label as string} className={`flex justify-between py-2 ${cls}`}>
+                    <dt>{label}</dt>
+                    <dd>{money(value as number)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="card">
+              <h2 className="mb-3 font-semibold">Expenses by category</h2>
+              {data.expensesByCategory.length === 0 && <p className="text-sm text-slate-500">No expenses in this period.</p>}
+              {data.expensesByCategory.map((e) => (
+                <div key={e.category} className="mb-3">
+                  <div className="mb-1 flex justify-between text-sm">
+                    <span>{e.category}</span>
+                    <span className="font-medium">{money(e.total)}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100">
+                    <div className="h-2 rounded-full bg-orange-500" style={{ width: `${data.kpis.expenses ? (e.total / data.kpis.expenses) * 100 : 0}%` }} />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 

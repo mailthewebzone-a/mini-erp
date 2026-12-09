@@ -1,6 +1,5 @@
-﻿// DEMO database: run `npm run seed`.
-// WARNING: deletes ALL data first. Never run it on a client's database;
-// for a real client use `npm run setup-company` instead.
+// DEMO database: run `npm run seed`.
+// WARNING: deletes ALL data first.
 //
 // Creates demo users, products, contacts and about 6 months of history
 // (purchases, sales, invoices, payments) by calling the same services the
@@ -21,6 +20,10 @@ import { demoContacts } from './seed-contacts';
 import { createPurchaseOrder, receivePurchaseOrder } from './services/purchasing';
 import { createSalesOrder, confirmSalesOrder, deliverSalesOrder } from './services/sales';
 import { recordPayment } from './services/invoices';
+import { Expense } from './models/Expense';
+import { Employee, PayrollRun } from './models/hr';
+import { createPayrollRun, payPayrollRun, updatePayslips, periodEnd } from './services/payroll';
+import { nextNumber } from './lib/numbering';
 
 const DEMO_PASSWORD = 'demo1234';
 
@@ -40,7 +43,7 @@ function daysAgo(n: number, hour = 11) {
 async function seed() {
   await connectDB();
   await Promise.all(
-    [User, Product, StockMovement, Contact, Settings, Counter, AuditLog, LoginAttempt, PurchaseOrder, SalesOrder, Invoice, Payment].map((m) =>
+    [User, Product, StockMovement, Contact, Settings, Counter, AuditLog, LoginAttempt, PurchaseOrder, SalesOrder, Invoice, Payment, Expense, Employee, PayrollRun].map((m) =>
       (m as unknown as mongoose.Model<unknown>).deleteMany({})
     )
   );
@@ -84,7 +87,7 @@ async function seed() {
   const bySku = new Map(products.map((p) => [p.sku, p]));
   const sku = (s: string) => bySku.get(s)!;
 
-  const contacts = await Contact.create(demoContacts);
+  const contacts = await Contact.create(demoContacts.map((c) => ({ ...c, creditLimit: (c.creditLimit ?? 0) * 8 })));
   const customers = contacts.filter((c) => c.type === 'customer');
   const supplierFor: Record<string, string> = {
     Electronics: 'SUP-0001',
@@ -107,14 +110,14 @@ async function seed() {
       for (const code of ['SUP-0001', 'SUP-0002', 'SUP-0003']) {
         const lines = products
           .filter((p) => supplierFor[p.category] === code)
-          .map((p) => ({ product: p.id as string, quantity: Math.max(5, Math.round(p.reorderLevel * (1 + rand()))), price: p.cost }));
+          .map((p) => ({ product: p.id as string, quantity: Math.round(Math.max(p.reorderLevel * 4, p.price > 20000 ? 15 : 90) * (1 + rand())), price: p.cost }));
         const po = await createPurchaseOrder({ contact: supplier(code).id, date: daysAgo(day + 5), lines, status: 'ordered' }, managerId);
         if (week > 0) await receivePurchaseOrder(po.id, staffId, daysAgo(day + 2, 15));
       }
     }
 
-    // 2–4 sales orders a week, more in recent months
-    const ordersThisWeek = between(2, week < 10 ? 4 : 3);
+    // 4–7 sales orders a week, more in recent months
+    const ordersThisWeek = between(4, week < 10 ? 7 : 6);
     for (let i = 0; i < ordersThisWeek; i++) {
       const customer = pick(customers);
       const lineCount = between(1, 3);
@@ -124,7 +127,7 @@ async function seed() {
         const p = pick(products);
         if (chosen.has(p.sku)) continue;
         chosen.add(p.sku);
-        const qty = p.price > 20000 ? between(1, 2) : between(2, 10);
+        const qty = p.price > 20000 ? between(2, 6) : between(8, 40);
         lines.push({ product: p.id as string, quantity: qty, price: p.price });
       }
       const date = daysAgo(day + between(0, 6), between(9, 17));
@@ -154,8 +157,63 @@ async function seed() {
   await createPurchaseOrder({ contact: supplier('SUP-0001').id, date: daysAgo(1), expectedDate: daysAgo(-5), lines: [{ product: sku('ELC-003').id, quantity: 10, price: 51500 }, { product: sku('ELC-002').id, quantity: 20, price: 6100 }], status: 'ordered', notes: 'Urgent: monitors running low' }, managerId);
   await createPurchaseOrder({ contact: supplier('SUP-0002').id, lines: [{ product: sku('FUR-002').id, quantity: 5, price: 60000 }] }, managerId);
 
+  // ---- HR: employees ----
+  const employees = await Employee.create([
+    { code: 'EMP-0001', name: 'Ahmed Raza', department: 'Management', designation: 'General Manager', joinDate: daysAgo(900), basicSalary: 160000, allowances: 20000, phone: '0300-1112233', email: 'ahmed@nexora-demo.example', cnic: '35202-1234567-1', bankAccount: 'MZN 0101-2233' },
+    { code: 'EMP-0002', name: 'Sana Iqbal', department: 'Accounts', designation: 'Accountant', joinDate: daysAgo(700), basicSalary: 75000, allowances: 8000, phone: '0301-2223344', email: 'sana@nexora-demo.example' },
+    { code: 'EMP-0003', name: 'Bilal Ahmed', department: 'Sales', designation: 'Sales Executive', joinDate: daysAgo(500), basicSalary: 55000, allowances: 10000, phone: '0321-3334455' },
+    { code: 'EMP-0004', name: 'Hira Khan', department: 'Sales', designation: 'Sales Executive', joinDate: daysAgo(400), basicSalary: 50000, allowances: 10000, phone: '0333-4445566' },
+    { code: 'EMP-0005', name: 'Usman Tariq', department: 'Warehouse', designation: 'Store Keeper', joinDate: daysAgo(650), basicSalary: 40000, allowances: 5000, phone: '0345-5556677' },
+    { code: 'EMP-0006', name: 'Kamran Ali', department: 'Warehouse', designation: 'Delivery Driver', joinDate: daysAgo(300), basicSalary: 35000, allowances: 5000, phone: '0312-6667788' },
+    { code: 'EMP-0007', name: 'Ayesha Malik', department: 'Purchasing', designation: 'Purchase Officer', joinDate: daysAgo(250), basicSalary: 60000, allowances: 6000, phone: '0322-7778899' },
+    { code: 'EMP-0008', name: 'Faisal Shah', department: 'IT', designation: 'IT Support', joinDate: daysAgo(100), basicSalary: 55000, allowances: 5000, phone: '0304-8889900', status: 'on_leave' },
+    { code: 'EMP-0009', name: 'Nida Hussain', department: 'Admin', designation: 'Office Assistant', joinDate: daysAgo(800), basicSalary: 32000, allowances: 3000, status: 'left', leftDate: daysAgo(120) },
+  ]);
+
+  // ---- Payroll for the last 6 full months, all paid. Then the current month as draft. ----
+  const now = new Date();
+  for (let back = 6; back >= 1; back--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+    const period = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    // Nida was still working in older months
+    if (back >= 5) await Employee.updateOne({ code: 'EMP-0009' }, { status: 'active' });
+    else await Employee.updateOne({ code: 'EMP-0009' }, { status: 'left' });
+    const run = await createPayrollRun(period, managerId);
+    // A bonus for top sales staff and a small advance deduction now and then
+    const changes = run.lines.map((l) => ({
+      lineId: String(l._id),
+      bonus: l.department === 'Sales' && rand() > 0.5 ? between(5, 15) * 1000 : 0,
+      deductions: rand() > 0.85 ? between(2, 8) * 1000 : 0,
+    }));
+    await updatePayslips(run.id, changes);
+    await payPayrollRun(run.id, 'bank', adminId, periodEnd(period));
+  }
+  void employees;
+
+  // ---- Monthly running costs ----
+  const monthly: [string, string, string, number, number][] = [
+    // category, description, paid to, min, max
+    ['Rent', 'Office and warehouse rent', 'Gulberg Properties', 180000, 180000],
+    ['Utilities', 'Electricity bill', 'LESCO', 35000, 70000],
+    ['Utilities', 'Internet and phone', 'PTCL', 12000, 15000],
+    ['Transport', 'Fuel for delivery van', 'PSO', 25000, 45000],
+    ['Office Supplies', 'Tea, water and cleaning supplies', 'Local vendor', 8000, 15000],
+    ['Bank Charges', 'Monthly bank charges', 'Meezan Bank', 1500, 3500],
+  ];
+  for (let back = 6; back >= 0; back--) {
+    for (const [category, description, paidTo, min, max] of monthly) {
+      const date = new Date(now.getFullYear(), now.getMonth() - back, between(3, 12), 12);
+      if (date > now) continue;
+      await Expense.create({ number: await nextNumber('EXP', date), date, category, description, paidTo, amount: between(min, max), method: category === 'Office Supplies' ? 'cash' : 'bank', createdBy: managerId });
+    }
+    if (back % 2 === 0) {
+      const date = new Date(now.getFullYear(), now.getMonth() - back, between(10, 25), 12);
+      if (date <= now) await Expense.create({ number: await nextNumber('EXP', date), date, category: pick(['Marketing', 'Maintenance'] as const), description: pick(['Facebook ads campaign', 'AC servicing', 'Printed brochures', 'Van servicing']), paidTo: 'Vendor', amount: between(15, 60) * 1000, method: 'bank', createdBy: managerId });
+    }
+  }
+
   console.log(
-    `Seeded demo company: ${await SalesOrder.countDocuments()} sales orders, ${await Invoice.countDocuments()} invoices, ${await Payment.countDocuments()} payments, ${await PurchaseOrder.countDocuments()} purchase orders.`
+    `Seeded demo company: ${await SalesOrder.countDocuments()} sales orders, ${await Invoice.countDocuments()} invoices, ${await Payment.countDocuments()} payments, ${await PurchaseOrder.countDocuments()} purchase orders, ${await Employee.countDocuments()} employees, ${await PayrollRun.countDocuments()} payroll runs, ${await Expense.countDocuments()} expenses.`
   );
   console.log(`Log in as admin@demo.com, manager@demo.com or staff@demo.com with password "${DEMO_PASSWORD}"`);
   await mongoose.disconnect();

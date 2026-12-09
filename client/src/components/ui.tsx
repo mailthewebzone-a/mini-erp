@@ -17,12 +17,14 @@ const statusStyles: Record<string, string> = {
   overdue: 'bg-rose-50 text-rose-700',
   active: 'bg-emerald-50 text-emerald-700',
   inactive: 'bg-slate-100 text-slate-500',
+  on_leave: 'bg-amber-50 text-amber-700',
+  left: 'bg-slate-100 text-slate-500',
 };
 
 export function StatusBadge({ status }: { status: string }) {
   return (
     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusStyles[status] ?? 'bg-slate-100 text-slate-600'}`}>
-      {status}
+      {status.replace('_', ' ')}
     </span>
   );
 }

@@ -11,11 +11,15 @@ export interface Overview {
     purchases: number;
     grossProfit: number;
     margin: number;
+    expenses: number;
+    netProfit: number;
+    netMargin: number;
     receivables: number;
     overdue: number;
     overdueCount: number;
   };
-  monthly: { month: string; sales: number; purchases: number }[];
+  monthly: { month: string; sales: number; purchases: number; expenses: number }[];
+  expensesByCategory: { category: string; total: number }[];
   aging: { current: number; d1_30: number; d31_60: number; d61_90: number; d90plus: number };
   topProducts: { name: string; sku: string; quantity: number; revenue: number }[];
   topCustomers: { id: string; name: string; total: number; invoices: number; due: number }[];

@@ -134,5 +134,22 @@ The business logic lives in `server/src/services/`. Routes stay thin: they valid
 ## Admin features
 
 - **Users** (`routes/users.ts`, admin only): add users, change roles, deactivate, reset passwords. You cannot demote or deactivate yourself.
-- **Demo mode** (`settings.demoMode`): shows demo login buttons and protects the `@demo.com` accounts. `npm run seed` turns it on; `npm run setup-company` turns it off.
-- Selling to a client? See [CLIENT_SETUP.md](CLIENT_SETUP.md).
+
+## Module: Finance (Expenses)
+
+- Model `server/src/models/Expense.ts`, routes `server/src/routes/expenses.ts`, page `client/src/pages/Expenses.tsx`.
+- Only admins and managers can use it (`requireRole` in `app.ts`); only an admin can delete.
+- An expense with `payrollRun` set was created by payroll. It is locked: change the payroll instead.
+- Reports use expenses for **net profit = gross profit − expenses**. The Profit & loss card is in `Reports.tsx`.
+- **New category?** Add it to `EXPENSE_CATEGORIES` in both `server/src/models/Expense.ts` and `client/src/api.ts`.
+
+## Module: HR & Payroll
+
+- Models are in `server/src/models/hr.ts` (Employee, PayrollRun). Routes are in `server/src/routes/hr.ts` under `/api/hr/...`, and the logic is in `server/src/services/payroll.ts`.
+- Flow:
+  1. **Prepare** a month (`createPayrollRun`): one payslip per employee who is not `left` and had joined by month end. Salary is copied into the payslip.
+  2. **Edit** bonus and deductions while it is a draft (`updatePayslips`).
+  3. **Pay** (admin only, `payPayrollRun`): in one transaction the run becomes `paid` and a "Salaries" expense is created.
+- One payroll per month (unique `period`). A paid run cannot be changed or deleted.
+- Pages: `client/src/pages/Employees.tsx`, and `client/src/pages/Payroll.tsx` (list, single run view, printable payslips).
+- **Ideas to add next:** attendance and leave requests, loans and advances deducted automatically, income tax slabs.

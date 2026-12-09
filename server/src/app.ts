@@ -18,6 +18,8 @@ import invoiceRoutes from './routes/invoices';
 import reportRoutes from './routes/reports';
 import userRoutes from './routes/users';
 import activityRoutes from './routes/activity';
+import expenseRoutes from './routes/expenses';
+import hrRoutes from './routes/hr';
 
 // The Express app, without app.listen(). Used by both
 // src/index.ts (your computer) and api/index.ts (Vercel).
@@ -55,6 +57,8 @@ app.use('/api/invoices', requireAuth, invoiceRoutes);
 app.use('/api/reports', requireAuth, requireRole('admin', 'manager'), reportRoutes);
 app.use('/api/users', requireAuth, userRoutes);
 app.use('/api/activity', requireAuth, activityRoutes);
+app.use('/api/expenses', requireAuth, requireRole('admin', 'manager'), expenseRoutes);
+app.use('/api/hr', requireAuth, requireRole('admin', 'manager'), hrRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
